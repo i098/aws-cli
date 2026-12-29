@@ -13,8 +13,9 @@
 
 from review_checks.core import Rule, register
 
-# The top-level ``exclude`` of .pre-commit-config.yaml, as globs.  The
-# generated service models and vendored code are excluded globally.
+# The top-level ``exclude`` of the former .pre-commit-config.yaml, as
+# globs.  The generated service models and vendored code are excluded
+# globally.
 PRE_COMMIT_EXCLUDES = (
     '.changes/**',
     '.github/**',
