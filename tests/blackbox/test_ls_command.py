@@ -14,8 +14,6 @@
 
 from __future__ import annotations
 
-import os
-
 import pytest
 from dateutil import parser, tz
 from dateutil import parser as dateutil_parser
@@ -47,16 +45,12 @@ def list_buckets_xml() -> str:
 
 @pytest.mark.asyncio
 async def test_errors_out_with_extra_arguments(aws_cli: str) -> None:
-    env = {
-        **os.environ,
-        "AWS_ACCESS_KEY_ID": "test",
-        "AWS_SECRET_ACCESS_KEY": "test",
-        "AWS_DEFAULT_REGION": "us-east-1",
-    }
-    stdout, stderr, rc = await run_cli(
-        aws_cli, ["s3", "ls", "--extra-argument-foo"], env
-    )
+    async with mock_server() as (server, proxy):
+        stdout, stderr, rc = await run_cli(
+            aws_cli, ["s3", "ls", "--extra-argument-foo"], cli_env(proxy)
+        )
     assert rc == 252
+    assert not server.requests
     assert b"--extra-argument-foo" in stderr
     assert b"Maybe you meant" not in stderr
 
@@ -71,6 +65,7 @@ async def test_suggests_option_for_misspelled_option(aws_cli: str) -> None:
         )
 
     assert rc == 252
+    assert not server.requests
     assert b"* --recursive (instead of --recurisve)" in stderr
 
 
@@ -86,6 +81,7 @@ async def test_suggests_global_option_for_misspelled_option(
         )
 
     assert rc == 252
+    assert not server.requests
     assert b"* --region (instead of --regoin)" in stderr
 
 
@@ -211,6 +207,7 @@ async def test_success_rc_has_prefixes_and_objects(aws_cli: str) -> None:
         )
 
     assert rc == 0, f"stdout={stdout!r} stderr={stderr!r}"
+    assert len(server.requests) == 1
 
 
 @pytest.mark.asyncio
@@ -225,6 +222,7 @@ async def test_success_rc_has_only_prefixes(aws_cli: str) -> None:
         )
 
     assert rc == 0, f"stdout={stdout!r} stderr={stderr!r}"
+    assert len(server.requests) == 1
 
 
 @pytest.mark.asyncio
@@ -244,6 +242,7 @@ async def test_success_rc_has_only_objects(aws_cli: str) -> None:
         )
 
     assert rc == 0, f"stdout={stdout!r} stderr={stderr!r}"
+    assert len(server.requests) == 1
 
 
 @pytest.mark.asyncio
@@ -291,6 +290,7 @@ async def test_success_rc_empty_bucket_no_key_given(aws_cli: str) -> None:
         )
 
     assert rc == 0, f"stdout={stdout!r} stderr={stderr!r}"
+    assert len(server.requests) == 1
 
 
 @pytest.mark.asyncio
@@ -306,6 +306,7 @@ async def test_fail_rc_no_objects_nor_prefixes(aws_cli: str) -> None:
         )
 
     assert rc == 1
+    assert len(server.requests) == 1
 
 
 @pytest.mark.asyncio
@@ -348,6 +349,7 @@ async def test_human_readable_file_size(aws_cli: str) -> None:
         )
 
     assert rc == 0, f"stdout={stdout!r} stderr={stderr!r}"
+    assert len(server.requests) == 1
     stdout_str = stdout.decode()
     # Time is stored in UTC timezone, but the actual time displayed
     # is specific to your tzinfo, so shift the timezone to your local's.
@@ -401,6 +403,7 @@ async def test_summarize(aws_cli: str) -> None:
         )
 
     assert rc == 0, f"stdout={stdout!r} stderr={stderr!r}"
+    assert len(server.requests) == 1
     stdout_str = stdout.decode()
     assert "Total Objects: 6\n" in stdout_str
     assert "Total Size: 1127000493261825\n" in stdout_str
@@ -446,6 +449,7 @@ async def test_summarize_with_human_readable(aws_cli: str) -> None:
         )
 
     assert rc == 0, f"stdout={stdout!r} stderr={stderr!r}"
+    assert len(server.requests) == 1
     stdout_str = stdout.decode()
     assert "Total Objects: 6\n" in stdout_str
     assert "Total Size: 1.0 PiB\n" in stdout_str
@@ -646,6 +650,7 @@ async def test_list_objects_with_unicode_keys(aws_cli):
         )
 
     assert rc == 0, stderr.decode()
+    assert len(server.requests) == 1
     output = stdout.decode()
     assert "文件.txt" in output
     assert "📄data.csv" in output
@@ -683,6 +688,7 @@ async def test_list_objects_with_url_encoded_keys(aws_cli):
         )
 
     assert rc == 0, stderr.decode()
+    assert len(server.requests) == 1
     output = stdout.decode()
     assert "my+file.txt" in output
     assert "my%20doc.pdf" in output

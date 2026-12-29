@@ -137,6 +137,7 @@ class TestSyncCommand:
             )
 
         assert rc == 252
+        assert not server.requests
 
     async def test_sync_from_non_existent_directory(self, aws_cli, tmp_path):
         """sync from non-existent local dir fails."""
@@ -153,6 +154,7 @@ class TestSyncCommand:
             )
 
         assert rc == 255
+        assert not server.requests
         assert b"does not exist" in stderr
 
     async def test_sync_to_non_existent_directory(self, aws_cli, tmp_path):
@@ -176,6 +178,7 @@ class TestSyncCommand:
             )
 
         assert rc == 0, stderr.decode()
+        assert len(server.requests) == 2
         assert (target / "foo.txt").exists()
 
     async def test_dryrun_sync(self, aws_cli, tmp_path):
@@ -315,6 +318,7 @@ class TestSyncCommand:
             )
 
         assert rc == 0, stderr.decode()
+        assert len(server.requests) == 1
         assert stderr.decode().strip() == ""
 
     async def test_sync_with_delete_on_downloads(self, aws_cli, tmp_path):
@@ -1062,6 +1066,7 @@ class TestSyncCommandWithS3Express:
             )
 
         assert rc == 252
+        assert not server.requests
         assert b"Cannot use sync command with a directory bucket" in stderr
 
     async def test_incompatible_with_sync_download(self, aws_cli, tmp_path):
@@ -1083,6 +1088,7 @@ class TestSyncCommandWithS3Express:
             )
 
         assert rc == 252
+        assert not server.requests
         assert b"Cannot use sync command with a directory bucket" in stderr
 
     async def test_incompatible_with_sync_copy(self, aws_cli, tmp_path):
@@ -1104,6 +1110,7 @@ class TestSyncCommandWithS3Express:
             )
 
         assert rc == 252
+        assert not server.requests
         assert b"Cannot use sync command with a directory bucket" in stderr
 
     async def test_incompatible_with_sync_with_delete(self, aws_cli, tmp_path):
@@ -1126,6 +1133,7 @@ class TestSyncCommandWithS3Express:
             )
 
         assert rc == 252
+        assert not server.requests
         assert b"Cannot use sync command with a directory bucket" in stderr
 
 
@@ -1182,6 +1190,7 @@ class TestSyncCaseConflict:
             )
 
         assert rc == 1
+        assert server.requests
         assert b"Failed to download bucket/A.txt" in stderr
 
     async def test_error_with_case_conflicts_in_s3(self, aws_cli, tmp_path):
@@ -1225,6 +1234,7 @@ class TestSyncCaseConflict:
             )
 
         assert rc == 1
+        assert len(server.requests) == 1
         assert b"Failed to download bucket/a.txt" in stderr
 
     @pytest.mark.skipif(
@@ -1269,6 +1279,7 @@ class TestSyncCaseConflict:
             )
 
         assert rc == 0, stderr.decode()
+        assert server.requests
         assert b"warning: Downloading bucket/A.txt" in stderr
 
     async def test_warn_with_case_conflicts_in_s3(self, aws_cli, tmp_path):
@@ -1314,6 +1325,7 @@ class TestSyncCaseConflict:
             )
 
         assert rc == 0, stderr.decode()
+        assert len(server.requests) == 3
         assert b"warning: Downloading bucket/a.txt" in stderr
 
     @pytest.mark.skipif(
@@ -1357,6 +1369,7 @@ class TestSyncCaseConflict:
             )
 
         assert rc == 0, stderr.decode()
+        assert server.requests
         assert b"warning: Skipping bucket/A.txt" in stderr
 
     async def test_skip_with_case_conflicts_in_s3(self, aws_cli, tmp_path):
@@ -1401,6 +1414,7 @@ class TestSyncCaseConflict:
             )
 
         assert rc == 0, stderr.decode()
+        assert len(server.requests) == 2
         assert b"warning: Skipping bucket/a.txt" in stderr
 
     @pytest.mark.skipif(
@@ -1445,6 +1459,7 @@ class TestSyncCaseConflict:
             )
 
         assert rc == 0, stderr.decode()
+        assert server.requests
 
     async def test_ignore_with_case_conflicts_in_s3(self, aws_cli, tmp_path):
         """sync s3->local --case-conflict ignore downloads all without warning."""
@@ -1489,6 +1504,7 @@ class TestSyncCaseConflict:
             )
 
         assert rc == 0, stderr.decode()
+        assert len(server.requests) == 3
 
 
 @pytest.mark.asyncio
@@ -1522,4 +1538,5 @@ async def test_download_url_encoded_key_from_list(aws_cli, tmp_path):
         )
 
     assert rc == 0, stderr.decode()
+    assert len(server.requests) == 2
     assert (tmp_path / "my file.txt").exists()
