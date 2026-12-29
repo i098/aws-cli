@@ -533,10 +533,10 @@ class CommandParametersTest(unittest.TestCase):
         cmd_params = CommandParameters('cp', {'no_overwrite': True}, '')
         with self.assertRaises(ParamValidationError) as cm:
             cmd_params.add_paths(paths)
-            self.assertIn(
-                '--no-overwrite parameter is not supported for streaming downloads',
-                cm.msg,
-            )
+        self.assertIn(
+            '--no-overwrite parameter is not supported for streaming downloads',
+            str(cm.exception),
+        )
 
     def test_validate_no_streaming_paths(self):
         paths = [self.file_creator.rootdir, 's3://bucket']
@@ -550,10 +550,10 @@ class CommandParametersTest(unittest.TestCase):
         cmd_params = CommandParameters('cp', parameters, '')
         with self.assertRaises(ParamValidationError) as cm:
             cmd_params.add_paths(paths)
-            self.assertIn(
-                'Expected checksum-algorithm parameter to be used with one of following path formats',
-                cm.msg,
-            )
+        self.assertIn(
+            'Expected checksum-algorithm parameter to be used with one of following path formats',
+            str(cm.exception),
+        )
 
     def test_validate_checksum_algorithm_sync_download_error(self):
         paths = ['s3://bucket/key', self.file_creator.rootdir]
@@ -561,10 +561,10 @@ class CommandParametersTest(unittest.TestCase):
         cmd_params = CommandParameters('sync', parameters, '')
         with self.assertRaises(ParamValidationError) as cm:
             cmd_params.add_paths(paths)
-            self.assertIn(
-                'Expected checksum-algorithm parameter to be used with one of following path formats',
-                cm.msg,
-            )
+        self.assertIn(
+            'Expected checksum-algorithm parameter to be used with one of following path formats',
+            str(cm.exception),
+        )
 
     def test_validate_checksum_mode_upload_error(self):
         paths = [self.file_creator.rootdir, 's3://bucket/key']
@@ -572,10 +572,10 @@ class CommandParametersTest(unittest.TestCase):
         cmd_params = CommandParameters('cp', parameters, '')
         with self.assertRaises(ParamValidationError) as cm:
             cmd_params.add_paths(paths)
-            self.assertIn(
-                'Expected checksum-mode parameter to be used with one of following path formats',
-                cm.msg,
-            )
+        self.assertIn(
+            'Expected checksum-mode parameter to be used with one of following path formats',
+            str(cm.exception),
+        )
 
     def test_validate_checksum_mode_sync_upload_error(self):
         paths = [self.file_creator.rootdir, 's3://bucket/key']
@@ -583,10 +583,10 @@ class CommandParametersTest(unittest.TestCase):
         cmd_params = CommandParameters('sync', parameters, '')
         with self.assertRaises(ParamValidationError) as cm:
             cmd_params.add_paths(paths)
-            self.assertIn(
-                'Expected checksum-mode parameter to be used with one of following path formats',
-                cm.msg,
-            )
+        self.assertIn(
+            'Expected checksum-mode parameter to be used with one of following path formats',
+            str(cm.exception),
+        )
 
     def test_validate_tags_upload(self):
         paths = [self.file_creator.rootdir, 's3://bucket/key']
@@ -623,10 +623,10 @@ class CommandParametersTest(unittest.TestCase):
         cmd_params = CommandParameters('mv', parameters, '')
         with self.assertRaises(ParamValidationError) as cm:
             cmd_params.add_paths(paths)
-            self.assertIn(
-                'Expected checksum-mode parameter to be used with one of following path formats',
-                cm.msg,
-            )
+        self.assertIn(
+            'Expected checksum-mode parameter to be used with one of following path formats',
+            str(cm.exception),
+        )
 
     def test_validate_streaming_paths_error(self):
         parameters = {'src': '-', 'dest': 's3://bucket'}

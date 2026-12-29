@@ -893,7 +893,7 @@ class TestArtifactExporter(BaseYAMLTest):
             resource_dict = {property_name: dirname}
             with self.assertRaises(exceptions.ExportFailedError):
                 stack_resource.export(resource_id, resource_dict, "dir")
-                self.s3_uploader_mock.upload_with_dedup.assert_not_called()
+            self.s3_uploader_mock.upload_with_dedup.assert_not_called()
 
     @mock.patch(
         "awscli.customizations.cloudformation.artifact_exporter.Template"
@@ -983,7 +983,7 @@ class TestArtifactExporter(BaseYAMLTest):
             resource_dict = {property_name: dirname}
             with self.assertRaises(exceptions.ExportFailedError):
                 stack_resource.export(resource_id, resource_dict, "dir")
-                self.s3_uploader_mock.upload_with_dedup.assert_not_called()
+            self.s3_uploader_mock.upload_with_dedup.assert_not_called()
 
     def test_export_serverless_application_no_upload_path_is_dictionary(self):
         stack_resource = ServerlessApplicationResource(self.s3_uploader_mock)
@@ -1577,8 +1577,10 @@ class TestArtifactExporter(BaseYAMLTest):
                 self.s3_uploader_mock,
                 "parent_dir",
             )
-            is_local_file_mock.assert_called_with("http://foo.yaml")
-            self.s3_uploader_mock.assert_not_called()
+        is_local_file_mock.assert_called_with(
+            os.path.join("parent_dir", "http://foo.yaml")
+        )
+        self.s3_uploader_mock.assert_not_called()
 
     @mock.patch(
         "awscli.customizations.cloudformation.artifact_exporter.is_local_file"
