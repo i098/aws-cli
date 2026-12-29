@@ -40,7 +40,7 @@ class LogoutCommand(BasicCommand):
         self._cache_dir = cache_dir
 
     def _run_main(self, parsed_args, parsed_globals):
-        if getattr(parsed_args, 'all', False):
+        if parsed_args.all:
             return self._logout_all()
         else:
             return self._logout_single_profile()
@@ -114,6 +114,4 @@ class LoginTokenSweeper(BaseCredentialSweeper):
 
     def _should_delete(self, contents):
         access_token = contents.get('accessToken')
-        return (
-            isinstance(access_token, dict) and 'accessKeyId' in access_token
-        )
+        return isinstance(access_token, dict) and 'accessKeyId' in access_token
